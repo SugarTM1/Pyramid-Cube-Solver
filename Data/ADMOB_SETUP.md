@@ -1,0 +1,12 @@
+# Android AdMob setup
+
+Version 1.2.1+8 uses Google Mobile Ads SDK 25.5.0 and User Messaging Platform 4.0.0 on Android only. Android release App ID: `ca-app-pub-8457229660712868~3197596597`. Release interstitial unit: `ca-app-pub-8457229660712868/4569378857`. The same unit serves two separately capped placements. Debuggable Android builds use Google's interstitial test unit instead. No iOS ad unit or iOS ad SDK is configured.
+
+- Onboarding: after the user taps **See Lifetime Premium** at the end of the introductory pages, an interstitial may show once per installation. The screen discloses that an ad may play. The native wait for a load is limited to 10 seconds, canceled on backgrounding, and does not queue a late display. If no ad can be shown, the offer opens normally.
+- Daily: a tap on any enabled in-app button can trigger the placement after its normal action, excluding the onboarding flow. Show only if an ad is already loaded; retry at a later eligible tap if none was ready. One successful show per local calendar day shared across the app. The onboarding cap is separate.
+- Premium: with verified Premium active, startup skips UMP and the ad SDK initialization, and neither placement is available. A newly verified purchase clears pending and cached ads. On a new install, use Restore purchases if entitlement has not yet been restored.
+- UMP: refresh the consent information at startup and present a form when required. Preload only when UMP allows requests. Settings exposes **Ad privacy choices** when UMP requires that entry point. Ads are never shown at startup.
+
+Before release, publish the applicable consent messages for the Android app in AdMob **Privacy & messaging**, and review the targeting settings and Google's Play data disclosure guide. Update the Play Console **Contains ads**, Data safety and advertising ID declarations to reflect the Android SDK. Exercise the placements with test ads and the relevant consent geographies on a phone before using the production unit. No store settings were changed and no live ads or purchases were triggered during this work.
+
+References: [Android SDK setup](https://developers.google.com/admob/android/quick-start), [Android interstitial guide](https://developers.google.com/admob/android/interstitial), [Android UMP guide](https://developers.google.com/admob/android/privacy), [Play ads policy](https://support.google.com/googleplay/android-developer/answer/9857753), [Google Mobile Ads data disclosure](https://developers.google.com/admob/android/privacy/play-data-disclosure).

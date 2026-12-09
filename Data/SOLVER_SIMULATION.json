@@ -1,0 +1,97 @@
+{
+  "status": "passed",
+  "metric": "One 120-degree turn of a body section or single tip in either direction costs one move.",
+  "bodyStatesComparedToStickerBfs": 933120,
+  "bodyCountsByMinimumDistance": [
+    1,
+    8,
+    48,
+    288,
+    1728,
+    9896,
+    51808,
+    220111,
+    480467,
+    166276,
+    2457,
+    32
+  ],
+  "fullPuzzleCountsByMinimumDistanceThroughFive": [
+    1,
+    16,
+    136,
+    896,
+    5456,
+    32296
+  ],
+  "hardestBodyStatesWithAll81TipOrientations": 2592,
+  "fullPuzzleMaximum": 15,
+  "casesVerifiedAtFullMaximum": 512,
+  "seed": 20261208,
+  "randomScramblesByInputLength": {
+    "1": {
+      "cases": 200,
+      "shortest": 1,
+      "longest": 1
+    },
+    "2": {
+      "cases": 200,
+      "shortest": 0,
+      "longest": 2
+    },
+    "5": {
+      "cases": 200,
+      "shortest": 0,
+      "longest": 5
+    },
+    "10": {
+      "cases": 200,
+      "shortest": 2,
+      "longest": 10
+    },
+    "20": {
+      "cases": 200,
+      "shortest": 3,
+      "longest": 12
+    },
+    "50": {
+      "cases": 200,
+      "shortest": 7,
+      "longest": 13
+    },
+    "100": {
+      "cases": 200,
+      "shortest": 6,
+      "longest": 13
+    },
+    "400": {
+      "cases": 200,
+      "shortest": 5,
+      "longest": 13
+    },
+    "Practice": {
+      "cases": 200,
+      "shortest": 5,
+      "longest": 13
+    }
+  },
+  "workerExamples": [
+    {
+      "scramble": "U L R B u",
+      "minimum": 5,
+      "solution": "B' R' L' U' u'"
+    },
+    {
+      "scramble": "U U' R R' l",
+      "minimum": 1,
+      "solution": "l'"
+    },
+    {
+      "scramble": "U U'",
+      "minimum": 0,
+      "solution": ""
+    }
+  ],
+  "routesReplayed": 43196,
+  "longestRouteReplayed": 15
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "edgeStates": 11520,
+  "macros": 12,
+  "baseGoals": 12,
+  "maximumBaseMacros": 5,
+  "maximumFinishMacros": 7,
+  "bytes": 23040,
+  "sha256": "c72c46d1d8149a34b1c2c675df8ec2d7dcd8a306feaf8cc5a04347645976c18f",
+  "method": "Match tips to axes; align axes; solve the three base edges using 4-turn commutators; finish all edges using commutators. Each macro restores all axes and matched tips. Full edge group and all descending routes verified."
+}

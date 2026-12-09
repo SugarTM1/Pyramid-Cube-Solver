@@ -1,0 +1,24 @@
+{
+  "generatorVersion": 1,
+  "states": 933120,
+  "bytes": 933120,
+  "maximum": 11,
+  "histogram": [
+    1,
+    8,
+    48,
+    288,
+    1728,
+    9896,
+    51808,
+    220111,
+    480467,
+    166276,
+    2457,
+    32
+  ],
+  "sha256": "c88f6d79e203d24b0234b04f1b5e1852473ec504f3013d7904e89153518525ab",
+  "generationMilliseconds": 646,
+  "metric": "120-degree body turns, either direction costs 1; tips solved separately",
+  "exhaustiveChecks": "Every transition is Lipschitz; every nonzero state has a distance-decreasing move; published histogram matched."
+}

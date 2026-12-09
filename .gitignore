@@ -1,0 +1,30 @@
+# Keep the public project documentation alongside the Flutter sources.
+/Data/*
+!/Data/ADMOB_SETUP.md
+!/Data/BEGINNER_TABLE.json
+!/Data/BUILD_HANDOFF.md
+!/Data/LICENSES.md
+!/Data/Licenses/
+!/Data/PREMIUM_SETUP.md
+!/Data/PRIVACY.md
+!/Data/QA/
+!/Data/Screenshots/
+!/Data/SOLVER_SIMULATION.json
+!/Data/SOLVER_TABLE.json
+!/Data/SOURCE_MANIFEST.json
+!/Data/VERIFICATION.md
+
+# Local settings, signing material and build output.
+.env
+.env.*
+*.jks
+*.keystore
+*.p8
+*.p12
+*.pem
+key.properties
+local.properties
+.gradle/
+.kotlin/
+*.apk
+*.aab
