@@ -1,5 +1,7 @@
 # Pyramid Cube Solver
 
+iPhone release 1.2.1 (build 9). Configure the iOS archive with `flutter build ios --release --config-only --build-number=9`.
+
 ## English (U.S.)
 
 **Subtitle** 3D Pyraminx Guide

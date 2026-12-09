@@ -1835,7 +1835,10 @@ class _WorkspaceState extends State<Workspace>
                   leading: const Icon(Icons.file_open_outlined),
                   title: Text(t('Import and merge backup')),
                   subtitle: Text(t('Existing sessions are preserved')),
-                  onTap: importData,
+                  onTap: () {
+                    if (isIOS) Navigator.pop(c);
+                    importData();
+                  },
                 ),
                 ListTile(
                   leading: const Icon(Icons.delete_outline),
