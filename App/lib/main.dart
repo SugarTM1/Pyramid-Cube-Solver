@@ -1,14 +1,17 @@
 import 'strings.dart';
+
 import 'dart:convert';
 import 'dart:math';
+
 import 'package:crypto/crypto.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'android_ads.dart';
 import 'button_tap_observer.dart';
 import 'domain/puzzle.dart';
@@ -130,6 +133,7 @@ class _WorkspaceState extends State<Workspace>
   }
 
   bool get labels => db?.settings['labels'] == true;
+  bool get isIOS => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
   bool get reduce =>
       db?.settings['reduce'] == true || MediaQuery.disableAnimationsOf(context);
   double get speed =>
@@ -174,17 +178,15 @@ class _WorkspaceState extends State<Workspace>
       db = await LocalData.load(p!);
       state = List.from(p!.solved);
       initial = List.from(state);
-      beginnerTable = (await rootBundle.load(
-        'assets/beginner.bin',
-      )).buffer.asUint8List();
+      beginnerTable = (await rootBundle.load('assets/beginner.bin')).buffer
+          .asUint8List();
       if (sha256.convert(beginnerTable!).toString() !=
           'c72c46d1d8149a34b1c2c675df8ec2d7dcd8a306feaf8cc5a04347645976c18f') {
         throw const FormatException('Learning data failed integrity check.');
       }
       try {
-        table = (await rootBundle.load(
-          'assets/distances.bin',
-        )).buffer.asUint8List();
+        table = (await rootBundle.load('assets/distances.bin')).buffer
+            .asUint8List();
         solverAvailable =
             sha256.convert(table!).toString() ==
             'c88f6d79e203d24b0234b04f1b5e1852473ec504f3013d7904e89153518525ab';
@@ -192,8 +194,7 @@ class _WorkspaceState extends State<Workspace>
         solverAvailable = false;
       }
       if (!solverAvailable) {
-        loadError =
-            'Solver data could not be verified. Restart or reinstall to restore solving.';
+        loadError = 'Solver data could not be verified. Restart or reinstall to restore solving.';
       }
       if (db!.data['recovery'] != null) loadError = db!.data['recovery'];
     } catch (e) {
@@ -686,6 +687,7 @@ class _WorkspaceState extends State<Workspace>
       return WelcomeFlow(
         puzzle: p!,
         premium: premium!,
+        showOffer: !isIOS,
         reduceMotion: reduce,
         onDone: finishWelcome,
         beforeOffer: ads.canOfferAd ? ads.onboarding : null,
@@ -1131,8 +1133,9 @@ class _WorkspaceState extends State<Workspace>
                       tab != 0 ||
                       mode != 'player' ||
                       sessionId != completedSession ||
-                      status != 'completed')
+                      status != 'completed') {
                     return;
+                  }
                   message('Your confirmation was saved.');
                 },
         ),
@@ -1575,19 +1578,23 @@ class _WorkspaceState extends State<Workspace>
 
   Future<void> importData() async {
     try {
-      final result = await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['json'],
+      final file = await openFile(
+        acceptedTypeGroups: const [
+          XTypeGroup(
+            label: 'Pyramid backup',
+            extensions: ['json'],
+            uniformTypeIdentifiers: ['public.json'],
+          ),
+        ],
       );
-      if (result.isEmpty) return;
-      final file = result.single;
-      if ((await file.length() ?? 2097153) > 2 * 1024 * 1024) {
+      if (file == null) return;
+      if (await file.length() > 2 * 1024 * 1024) {
         throw const FormatException('Choose a JSON backup smaller than 2 MB.');
       }
       final source = utf8.decode(await file.readAsBytes());
       db!.checkImport(source, p!);
       final conflicts = await db!.import(source, p!);
-      setState(() {});
+      if (mounted) setState(() {});
       message('Backup merged. $conflicts matching sessions kept unchanged.');
     } catch (e) {
       message('Import rejected. Existing data is unchanged. $e');
@@ -1665,35 +1672,39 @@ class _WorkspaceState extends State<Workspace>
                   t('Settings'),
                   style: Theme.of(c).textTheme.headlineMedium,
                 ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.auto_awesome_rounded),
-                  title: const Text('Lifetime Premium'),
-                  subtitle: Text(
-                    premium?.owned == true
-                        ? 'Unlocked • Three exclusive palettes'
-                        : 'Explore three exclusive palettes',
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () {
-                    Navigator.pop(c);
-                    showPremium();
-                  },
-                ),
-                if (premium case final purchase?)
-                  ListenableBuilder(
-                    listenable: purchase,
-                    builder: (context, _) => ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.restore_rounded),
-                      title: const Text('Restore purchases'),
-                      subtitle: purchase.notice == null
-                          ? null
-                          : Text(purchase.notice!),
-                      onTap: purchase.canRestore ? purchase.restore : null,
+                if (!isIOS)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.auto_awesome_rounded),
+                    title: const Text('Lifetime Premium'),
+                    subtitle: Text(
+                      premium?.owned == true
+                          ? 'Unlocked • Three exclusive palettes'
+                          : 'Explore three exclusive palettes',
                     ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      Navigator.pop(c);
+                      showPremium();
+                    },
                   ),
-                if (premium?.owned == true)
+                if (!isIOS && premium != null)
+                  ListenableBuilder(
+                    listenable: premium!,
+                    builder: (context, _) {
+                      final purchase = premium!;
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.restore_rounded),
+                        title: const Text('Restore purchases'),
+                        subtitle: purchase.notice == null
+                            ? null
+                            : Text(purchase.notice!),
+                        onTap: purchase.canRestore ? purchase.restore : null,
+                      );
+                    },
+                  ),
+                if (!isIOS && premium?.owned == true)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Wrap(
@@ -1862,6 +1873,28 @@ class _WorkspaceState extends State<Workspace>
                   ),
                   child: Text(t('Open-source licenses')),
                 ),
+                if (isIOS) ...[
+                  const SelectableText('Support\nsugardevteam@gmail.com'),
+                  TextButton(
+                    onPressed: () async {
+                      const channel = MethodChannel('pyramid/ios_support');
+                      try {
+                        if (await channel.invokeMethod<bool>(
+                              'openPrivacyPolicy',
+                            ) ==
+                            true) {
+                          return;
+                        }
+                      } on PlatformException {
+                        // Keep the support address visible if Safari cannot open.
+                      }
+                      if (c.mounted) {
+                        message('Privacy policy could not be opened.');
+                      }
+                    },
+                    child: const Text('Privacy policy'),
+                  ),
+                ],
                 Text(
                   t('Version 1.2.1 · geometry v1'),
                   style: TextStyle(fontSize: 12),

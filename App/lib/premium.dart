@@ -1,21 +1,19 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const lifetimeProduct = 'premium_lifetime';
-const _verificationUrl = String.fromEnvironment('PREMIUM_VERIFY_URL');
 
 class Premium extends ChangeNotifier {
   Premium(this.prefs);
 
   final SharedPreferences prefs;
   static const _key = 'premium_lifetime_verified_v1';
+  static final _store = _registerPlayStore();
   StreamSubscription<List<PurchaseDetails>>? _updates;
   Future<void> _queue = Future.value();
   Timer? _timeout;
@@ -28,36 +26,29 @@ class Premium extends ChangeNotifier {
   bool get owned => prefs.getBool(_key) == true;
   bool get _android =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
-  bool get _billingConfigured =>
-      _android ||
-      (!kIsWeb &&
-          defaultTargetPlatform == TargetPlatform.iOS &&
-          _endpoint != null);
-  Uri? get _endpoint {
-    final uri = Uri.tryParse(_verificationUrl);
-    return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty
-        ? uri
-        : null;
-  }
-
   bool get canBuy => !owned && !busy && product != null;
-  bool get canRestore => !busy && _billingConfigured;
+  bool get canRestore => !busy && _android;
+
+  static InAppPurchasePlatform _registerPlayStore() {
+    InAppPurchaseAndroidPlatform.registerPlatform();
+    return InAppPurchasePlatform.instance;
+  }
 
   void _notify() {
     if (!_closed) notifyListeners();
   }
 
   Future<void> start() async {
-    if (!_billingConfigured) return;
-    final store = InAppPurchase.instance;
-    _updates ??= store.purchaseStream.listen((events) {
+    if (!_android) return;
+    _updates ??= _store.purchaseStream.listen((events) {
       _queue = _queue
-          .then((_) async {
+          .then<void>((_) async {
             for (final purchase in events) {
               await _handle(purchase);
             }
-            if (events.isEmpty && _restoring)
+            if (events.isEmpty && _restoring) {
               _end('No previous purchase was found.');
+            }
           })
           .catchError(
             (Object _) =>
@@ -69,15 +60,14 @@ class Premium extends ChangeNotifier {
   }
 
   Future<void> refresh() async {
-    if (!_billingConfigured || loading || busy) return;
+    if (!_android || loading || busy) return;
     loading = true;
     _notify();
     try {
-      if (!await InAppPurchase.instance.isAvailable().timeout(
-        const Duration(seconds: 10),
-      ))
+      if (!await _store.isAvailable().timeout(const Duration(seconds: 10))) {
         return;
-      final response = await InAppPurchase.instance
+      }
+      final response = await _store
           .queryProductDetails({lifetimeProduct})
           .timeout(const Duration(seconds: 12));
       product = response.error == null && response.productDetails.isNotEmpty
@@ -115,7 +105,7 @@ class Premium extends ChangeNotifier {
     if (!canBuy || offer == null) return;
     _begin();
     try {
-      final started = await InAppPurchase.instance.buyNonConsumable(
+      final started = await _store.buyNonConsumable(
         purchaseParam: PurchaseParam(productDetails: offer),
       );
       if (!started && busy) _end('The purchase could not start.');
@@ -128,9 +118,7 @@ class Premium extends ChangeNotifier {
     if (!canRestore) return;
     _begin(restoring: true);
     try {
-      await InAppPurchase.instance.restorePurchases().timeout(
-        const Duration(seconds: 30),
-      );
+      await _store.restorePurchases().timeout(const Duration(seconds: 30));
     } catch (_) {
       _end('Could not restore purchases. Try again.');
     }
@@ -138,8 +126,9 @@ class Premium extends ChangeNotifier {
 
   bool _confirmedByPlay(PurchaseDetails purchase) {
     if (purchase is! GooglePlayPurchaseDetails ||
-        purchase.productID != lifetimeProduct)
+        purchase.productID != lifetimeProduct) {
       return false;
+    }
     final play = purchase.billingClientPurchase;
     return play.packageName == 'com.sugardev.pyramid_cube_solver' &&
         play.products.contains(lifetimeProduct) &&
@@ -154,27 +143,30 @@ class Premium extends ChangeNotifier {
     final previouslyOwned = owned;
     final revision = _playPurchaseRevision;
     try {
-      final play = InAppPurchase.instance
-          .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>();
+      final play =
+          InAppPurchasePlatformAddition.instance
+              as InAppPurchaseAndroidPlatformAddition;
       final response = await play.queryPastPurchases().timeout(
         const Duration(seconds: 8),
       );
       if (response.error != null) return;
       _queue = _queue
-          .then((_) async {
+          .then<void>((_) async {
             if (_closed || busy) return;
             final purchases = response.pastPurchases.where(_confirmedByPlay);
             if (purchases.isEmpty) {
               if (previouslyOwned &&
                   owned &&
                   revision == _playPurchaseRevision &&
-                  await prefs.remove(_key))
+                  await prefs.remove(_key)) {
                 _notify();
+              }
               return;
             }
             final purchase = purchases.first;
-            if (!owned || purchase.pendingCompletePurchase)
+            if (!owned || purchase.pendingCompletePurchase) {
               await _handle(purchase);
+            }
           })
           .catchError((Object _) {});
       await _queue;
@@ -187,8 +179,7 @@ class Premium extends ChangeNotifier {
 
   Future<void> _handle(PurchaseDetails purchase) async {
     if (_closed || purchase.productID != lifetimeProduct) return;
-    if (_android &&
-        purchase is GooglePlayPurchaseDetails &&
+    if (purchase is GooglePlayPurchaseDetails &&
         purchase.billingClientPurchase.purchaseState ==
             PurchaseStateWrapper.pending &&
         purchase.status == PurchaseStatus.restored) {
@@ -209,17 +200,17 @@ class Premium extends ChangeNotifier {
       case PurchaseStatus.purchased:
       case PurchaseStatus.restored:
         try {
-          if (!await _verify(purchase)) {
+          if (!_confirmedByPlay(purchase)) {
             _end('No valid Premium purchase was found.');
             return;
           }
-          if (_android) _playPurchaseRevision++;
+          _playPurchaseRevision++;
           if (!await prefs.setBool(_key, true)) {
             throw StateError('Could not save Premium');
           }
           _notify();
           if (purchase.pendingCompletePurchase) {
-            await InAppPurchase.instance.completePurchase(purchase);
+            await _store.completePurchase(purchase);
           }
           _end('Premium unlocked.');
         } catch (_) {
@@ -227,37 +218,6 @@ class Premium extends ChangeNotifier {
             'Could not confirm the purchase. Use Restore purchases to retry.',
           );
         }
-    }
-  }
-
-  Future<bool> _verify(PurchaseDetails purchase) async {
-    if (_android) return _confirmedByPlay(purchase);
-    final endpoint = _endpoint;
-    final data = purchase.verificationData.serverVerificationData;
-    if (endpoint == null || data.isEmpty) return false;
-    final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 10);
-    try {
-      return await (() async {
-        final request = await client.postUrl(endpoint);
-        request.followRedirects = false;
-        request.headers.contentType = ContentType.json;
-        request.write(
-          jsonEncode({
-            'store': 'apple',
-            'productId': lifetimeProduct,
-            'transactionId': purchase.purchaseID,
-            'proof': data,
-          }),
-        );
-        final response = await request.close();
-        if (response.statusCode != 200)
-          throw const HttpException('Verification unavailable');
-        final body = await utf8.decoder.bind(response).join();
-        return (jsonDecode(body) as Map)['valid'] == true;
-      })().timeout(const Duration(seconds: 18));
-    } finally {
-      client.close(force: true);
     }
   }
 

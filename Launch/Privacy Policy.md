@@ -1,4 +1,4 @@
-**Last updated: 8 November 2026**
+**Last updated: 9 December 2026**
 
 This Privacy Policy explains how **Pyramid Cube Solver** handles information when you use the mobile application. Puzzle colors, solution steps, lesson progress and unfinished practice states are stored on your device.
 
@@ -24,9 +24,9 @@ This policy covers the application's puzzle input, solving, learning, practice, 
 
 The app stores entered or confirmed sticker colors, initial puzzle states, solution moves, session dates, entry type, confirmed steps, session status, optional notes, lesson progress and settings locally. Practice no longer records times; earlier practice records may still exist in saved data or imported backups. An unfinished virtual practice state can also be saved for resuming. There is no developer-operated account or cloud database.
 
-### 3.2 Optional Premium purchase
+### 3.2 Optional Premium purchase on Android
 
-If you buy or restore Premium, Google Play or the App Store processes payment and supplies a transaction identifier or purchase token. On Android, the app receives purchase status directly from Google Play Billing and does not send the purchase token to a developer-operated server. On iOS, when purchase verification is configured, the app sends Apple-provided proof and the product identifier to the verification service to check the purchase. The app does not receive your card number or billing password. The supplied verifier does not store receipts or puzzle data. The app stores a local entitlement flag and your palette selection; the entitlement flag is not included in app-generated JSON backups.
+Google Play processes Android purchases and supplies the purchase status and token. The app does not send the purchase token to a developer-operated server or receive your card number or billing password. The app stores a local entitlement flag and palette selection. The entitlement flag is not included in app-generated JSON backups. The iPhone app has no in-app purchases.
 
 ### 3.3 Android advertising and consent
 
@@ -52,7 +52,7 @@ Puzzle colors are entered manually on the 3D model. The app does not access the 
 
 JSON exports can contain puzzle history, notes, progress, dates, earlier practice records and settings. They are shared only when you initiate export and choose a recipient or destination. A destination may be a cloud service or another application; its own privacy policy applies after you share a file. Import validates the selected backup and merges compatible records locally.
 
-The app does not sell data or send puzzle information to the purchase verification service. Optional iOS purchase verification uses the data described in section 3.2. Android advertising and SDK data handling are described in section 3.3. Google Play and your device or operating system may process information independently for distribution, diagnostics or device backups, according to their settings and policies. The Android source does not explicitly disable operating-system app backup.
+The app does not sell data or send puzzle information to the developer. The iPhone version has no ads, analytics or accounts. Android advertising and SDK data handling are described in section 3.3. Google Play and your device or operating system may process information independently for distribution, diagnostics or device backups, according to their settings and policies. The Android source does not explicitly disable operating-system app backup.
 
 ---
 

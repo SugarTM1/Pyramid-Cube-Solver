@@ -2,7 +2,7 @@
 
 Flutter application for the standard four-color Pyraminx. The first screen is an interactive solid 3D puzzle. Manual entry, exact solving, animated turns, six lessons, a staged learning method, practice, history and local backups share one sticker model.
 
-Requirements: Flutter 3.38.5 or compatible Dart 3.10+, Android SDK, Java 17. Android minimum API 24. iOS sources target 14+; Xcode and a Mac are required to build and test iOS. Dependency versions are pinned in pubspec.lock. Android SDK licenses must be accepted on the build machine before the user's final build.
+Requirements: Flutter 3.38.5 or compatible Dart 3.10+, Android SDK, Java 17. Android minimum API 24. The iPhone app requires iOS 15+ and uses portrait orientation; Xcode and a Mac are required to build and test iOS. Dependency versions are pinned in pubspec.lock. Android SDK licenses must be accepted on the build machine before the user's final build.
 
 ```sh
 flutter pub get
@@ -43,7 +43,7 @@ powershell -NoProfile -File tool/preflight.ps1
 
 It checks the pinned source/assets and release signing key without printing secrets or building packages. Android SDK license acceptance remains a user action. Complete instructions and outstanding device checks: ../Data/BUILD_HANDOFF.md.
 
-Android Lifetime Premium uses Google Play Billing directly. See ../Data/PREMIUM_SETUP.md for store setup and the separate iOS verifier. The last onboarding page can be closed with the X that appears after 10 seconds. Restore purchases is in Settings.
+Android Lifetime Premium uses Google Play Billing directly. See ../Data/PREMIUM_SETUP.md for store setup. On Android, the offer can be closed with the X that appears after 10 seconds, and Restore purchases is in Settings. The iPhone app is free, with no ads or in-app purchases.
 
 The user performs the final Android build:
 flutter build appbundle --release

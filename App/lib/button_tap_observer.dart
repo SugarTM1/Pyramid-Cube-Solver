@@ -1,6 +1,5 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 /// Observes completed pointer taps on controls without consuming their events.
@@ -66,8 +65,9 @@ class ButtonTapObserver {
       if (press == null ||
           event.timeStamp - press.$3 >= kLongPressTimeout ||
           (event.position - press.$2).distance > kTouchSlop ||
-          !identical(_controlAt(event), press.$1))
+          !identical(_controlAt(event), press.$1)) {
         return;
+      }
       // Let the tapped control run its own callback and update the screen first.
       final binding = WidgetsBinding.instance;
       binding.addPostFrameCallback((_) {

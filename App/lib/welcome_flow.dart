@@ -35,6 +35,7 @@ class WelcomeFlow extends StatefulWidget {
     required this.premium,
     required this.onDone,
     this.offerOnly = false,
+    this.showOffer = true,
     this.beforeOffer,
     this.reduceMotion = false,
   });
@@ -43,6 +44,7 @@ class WelcomeFlow extends StatefulWidget {
   final Premium premium;
   final VoidCallback onDone;
   final bool offerOnly;
+  final bool showOffer;
   final Future<bool> Function()? beforeOffer;
   final bool reduceMotion;
 
@@ -59,6 +61,7 @@ class _WelcomeFlowState extends State<WelcomeFlow>
   Timer? closeTimer;
   bool closeVisible = false;
   bool openingOffer = false;
+  int get pageCount => widget.showOffer ? 3 : 2;
 
   void changePage(int index) {
     closeTimer?.cancel();
@@ -162,6 +165,10 @@ class _WelcomeFlowState extends State<WelcomeFlow>
 
   Future<void> next() async {
     if (openingOffer || page >= 2) return;
+    if (page == pageCount - 1) {
+      widget.onDone();
+      return;
+    }
     final nextPage = page + 1;
     final beforeOffer = nextPage == 2 ? widget.beforeOffer : null;
     setState(() => openingOffer = true);
@@ -632,11 +639,11 @@ class _WelcomeFlowState extends State<WelcomeFlow>
   );
 
   Widget indicator() => Semantics(
-    label: 'Page ${page + 1} of 3',
+    label: 'Page ${page + 1} of $pageCount',
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < pageCount; i++)
           AnimatedContainer(
             duration: reduce
                 ? Duration.zero
@@ -738,7 +745,7 @@ class _WelcomeFlowState extends State<WelcomeFlow>
                   : PageView.builder(
                       controller: pages,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: 3,
+                      itemCount: pageCount,
                       onPageChanged: changePage,
                       itemBuilder: (context, index) =>
                           index == 2 ? premiumContent() : content(index),
@@ -767,7 +774,11 @@ class _WelcomeFlowState extends State<WelcomeFlow>
                         const SizedBox(height: 7),
                       ],
                       primary(
-                        page == 0 ? 'Continue' : 'See Lifetime Premium',
+                        page == 0
+                            ? 'Continue'
+                            : widget.showOffer
+                            ? 'See Lifetime Premium'
+                            : 'Get started',
                         Icons.arrow_forward_rounded,
                         openingOffer ? null : next,
                       ),
