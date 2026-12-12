@@ -10,21 +10,21 @@ import 'premium.dart';
 const premiumPalettes = <String, List<Color>>{
   'Ocean': [
     Color(0xffff6b6b),
-    Color(0xff16bfa5),
-    Color(0xff3977f4),
     Color(0xffffc84c),
+    Color(0xff3977f4),
+    Color(0xff16bfa5),
   ],
   'Sorbet': [
     Color(0xffee6489),
-    Color(0xff71cb99),
-    Color(0xff8d7af0),
     Color(0xffffcb72),
+    Color(0xff8d7af0),
+    Color(0xff71cb99),
   ],
   'Arcade': [
     Color(0xffff5481),
-    Color(0xff39c474),
-    Color(0xff35a1f4),
     Color(0xffffd94b),
+    Color(0xff35a1f4),
+    Color(0xff39c474),
   ],
 };
 

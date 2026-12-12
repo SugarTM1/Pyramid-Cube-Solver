@@ -5,14 +5,14 @@ import 'domain/puzzle.dart';
 
 const stickerColors = [
   Color(0xffef534f),
-  Color(0xff27af77),
-  Color(0xff4289ed),
   Color(0xffffd54b),
+  Color(0xff4289ed),
+  Color(0xff27af77),
 ];
+const colorNames = ['Red', 'Yellow', 'Blue', 'Green'];
+
 // Reserve the first part of guided playback for the view to orbit.
 const practiceOrbitFraction = .34;
-
-const colorNames = ['Red', 'Green', 'Blue', 'Yellow'];
 
 class V3 {
   final double x, y, z;
@@ -39,6 +39,7 @@ class ModelView extends StatefulWidget {
   final bool labels;
   final int? face;
   final List<Color> colors;
+  final List<String> names;
   final Set<int> flagged;
   final ValueChanged<int>? onSticker;
   final Move? selectedPart;
@@ -61,6 +62,7 @@ class ModelView extends StatefulWidget {
     this.reduceMotion = false,
     this.partActions,
     this.colors = stickerColors,
+    this.names = colorNames,
     this.flagged = const {},
   });
   @override
@@ -170,6 +172,7 @@ class _ModelViewState extends State<ModelView> {
                   widget.colors,
                   widget.flagged,
                   (v) => hits = v,
+                  names: widget.names,
                   selectedPart: widget.selectedPart,
                 ),
               ),
@@ -243,6 +246,7 @@ class PyramidPainter extends CustomPainter {
   final Move? move;
   final bool labels;
   final List<Color> colors;
+  final List<String> names;
   final Set<int> flagged;
   final void Function(List<(Path, int)>) saveHits;
   final Move? selectedPart;
@@ -260,6 +264,7 @@ class PyramidPainter extends CustomPainter {
     this.colors,
     this.flagged,
     this.saveHits, {
+    this.names = colorNames,
     this.selectedPart,
     this.showAxisLabels = true,
     this.showShadow = true,
@@ -393,16 +398,16 @@ class PyramidPainter extends CustomPainter {
         if (labels) {
           final label = state[poly.id] < 0
               ? '?'
-              : colorNames[state[poly.id]][0];
+              : names[state[poly.id]].characters.first;
+          final lightSticker =
+              ThemeData.estimateBrightnessForColor(poly.color) == Brightness.light;
           final text = TextPainter(
             text: TextSpan(
               text: label,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
-                color: state[poly.id] == 3
-                    ? const Color(0xff514400)
-                    : Colors.white,
+                color: lightSticker ? const Color(0xff182331) : Colors.white,
               ),
             ),
             textDirection: TextDirection.ltr,

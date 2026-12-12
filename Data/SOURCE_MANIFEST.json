@@ -445,13 +445,13 @@
     },
     {
       "path": "lib/main.dart",
-      "bytes": 68878,
-      "sha256": "6503c7337f45e0e326fe12592463b94eb015cb214d31d46eef472c2d6fb731c3"
+      "bytes": 69199,
+      "sha256": "7cbb9ecfa539fec149b225937dff5235360d4cb37e781788c62fd7f7dca99d63"
     },
     {
       "path": "lib/model_view.dart",
-      "bytes": 14257,
-      "sha256": "7aa2385f5a0291fdb38e263086550e3785127444d7f5e9e9f847c909d146b170"
+      "bytes": 14492,
+      "sha256": "0236a3ce7d2e851dc8c1e101cacf3c8574a9ae71421707ee966f566d87964d81"
     },
     {
       "path": "lib/premium.dart",
@@ -471,7 +471,7 @@
     {
       "path": "lib/welcome_flow.dart",
       "bytes": 26418,
-      "sha256": "d7f950cf1b2a5d50b4463b2d6118e4e110bba36f988ddc8441e783ab6c0d08c7"
+      "sha256": "605b6fd5a81d5e0fc13666788aa8884ed8e008e608fbb5d162425dd5b1bb2c67"
     },
     {
       "path": "pubspec.lock",

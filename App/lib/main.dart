@@ -112,11 +112,13 @@ class _WorkspaceState extends State<Workspace>
   final undo = <List<int>>[], redo = <List<int>>[];
   Move practiceSelection = const Move(0);
   bool skipPracticeRequested = false;
+  List<Color>? get activePremiumColors => premium?.owned == true
+      ? premiumPalettes[db?.settings['premiumPalette']]
+      : null;
+
   List<Color> get colors {
-    final palette = db?.settings['premiumPalette'];
-    if (premium?.owned == true && premiumPalettes.containsKey(palette)) {
-      return premiumPalettes[palette]!;
-    }
+    final palette = activePremiumColors;
+    if (palette != null) return palette;
     final r = db?.settings['colors'];
     return r is List && r.length == 4 && r.every((x) => x is int)
         ? r.map((x) => Color(x as int)).toList()
@@ -124,10 +126,11 @@ class _WorkspaceState extends State<Workspace>
   }
 
   List<String> get names {
+    if (activePremiumColors != null) return List<String>.from(colorNames);
     final r = db?.settings['names'];
     return r is List &&
             r.length == 4 &&
-            r.every((x) => x is String && x.length < 30)
+            r.every((x) => x is String && x.trim().isNotEmpty && x.length < 30)
         ? List<String>.from(r)
         : List<String>.from(colorNames);
   }
@@ -640,6 +643,7 @@ class _WorkspaceState extends State<Workspace>
       labels: labels || editable,
       face: focus,
       colors: colors,
+      names: names,
       flagged: editable ? p!.conflicts(state) : {},
       onSticker: editable
           ? edit
@@ -1254,6 +1258,7 @@ class _WorkspaceState extends State<Workspace>
           puzzle: p!,
           lesson: lessons[i],
           colors: colors,
+          names: names,
           reduce: reduce,
           speed: speed,
           beginnerTable: beginnerTable!,
@@ -1624,6 +1629,7 @@ class _WorkspaceState extends State<Workspace>
                     state: p!.solved,
                     labels: true,
                     colors: colors,
+                    names: names,
                   ),
                 ),
                 Text(
@@ -1915,6 +1921,7 @@ class LessonScreen extends StatefulWidget {
   final Puzzle puzzle;
   final Lesson lesson;
   final List<Color> colors;
+  final List<String> names;
   final bool reduce;
   final double speed;
   final Uint8List beginnerTable;
@@ -1923,6 +1930,7 @@ class LessonScreen extends StatefulWidget {
     required this.puzzle,
     required this.lesson,
     required this.colors,
+    required this.names,
     required this.reduce,
     required this.speed,
     required this.beginnerTable,
@@ -2002,6 +2010,7 @@ class _LessonScreenState extends State<LessonScreen>
                 move: move,
                 progress: animation.value,
                 colors: widget.colors,
+                names: widget.names,
                 labels: true,
               ),
             ),
