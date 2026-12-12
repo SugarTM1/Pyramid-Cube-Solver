@@ -1905,7 +1905,11 @@ class _WorkspaceState extends State<Workspace>
                   ),
                 ],
                 Text(
-                  t('Version 1.2.1 · geometry v1'),
+                  t(
+                    isIOS
+                        ? 'Version 1.2.2 · geometry v1'
+                        : 'Version 1.2.1 · geometry v1',
+                  ),
                   style: TextStyle(fontSize: 12),
                 ),
               ],

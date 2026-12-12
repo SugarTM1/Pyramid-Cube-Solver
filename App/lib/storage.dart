@@ -51,6 +51,29 @@ class LocalData {
         await p.setString('pyramid.recovery', raw);
       }
     }
+    if (!kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.iOS &&
+        d['defaultPaletteOrder'] == null &&
+        d['recovery'] == null) {
+      final settings = d['settings'] as Map<String, dynamic>;
+      if (!settings.containsKey('colors') && !settings.containsKey('names')) {
+        // The published iOS build used green at index 1 and yellow at 3.
+        // Relabel entered colors without changing pieces or saved turns.
+        for (final session in d['sessions'] as List) {
+          final colors = session['initial'] as List;
+          session['initial'] = colors
+              .map(
+                (color) => switch (color) {
+                  1 => 3,
+                  3 => 1,
+                  _ => color,
+                },
+              )
+              .toList();
+        }
+      }
+      d['defaultPaletteOrder'] = 2;
+    }
     return LocalData(p, d, durable: !kIsWeb);
   }
 

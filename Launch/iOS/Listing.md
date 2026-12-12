@@ -1,6 +1,6 @@
 # Pyramid Cube Solver
 
-iPhone release 1.2.1 (build 9). Configure the iOS archive with `flutter build ios --release --config-only --build-number=9`.
+iPhone release 1.2.2 (build 10). From `App`, configure the iOS archive with `flutter build ios --release --config-only --build-name=1.2.2 --build-number=10`.
 
 ## English (U.S.)
 
@@ -33,6 +33,10 @@ triangle,twisty,speedcubing,algorithm,scramble,steps,solution,practice,tutorial,
 ## Support and privacy URL
 
 https://app.notion.com/p/Privacy-Policy-401a0988b70c8068a8fdd074f193a3c0
+
+## What's New in This Version
+
+Updated the default Pyraminx colors to match the reference model. Sticker labels now use your chosen color names and are easier to read on light and dark stickers. Saved iPhone sessions keep their original sticker colors after updating.
 
 ## App Review notes
 
