@@ -1,4 +1,4 @@
-**Last updated: 9 December 2026**
+**Last updated: 12 December 2026**
 
 This Privacy Policy explains how **Pyramid Cube Solver** handles information when you use the mobile application. Puzzle colors, solution steps, lesson progress and unfinished practice states are stored on your device.
 
@@ -24,9 +24,11 @@ This policy covers the application's puzzle input, solving, learning, practice, 
 
 The app stores entered or confirmed sticker colors, initial puzzle states, solution moves, session dates, entry type, confirmed steps, session status, optional notes, lesson progress and settings locally. Practice no longer records times; earlier practice records may still exist in saved data or imported backups. An unfinished virtual practice state can also be saved for resuming. There is no developer-operated account or cloud database.
 
-### 3.2 Optional Premium purchase on Android
+### 3.2 Premium purchases
 
-Google Play processes Android purchases and supplies the purchase status and token. The app does not send the purchase token to a developer-operated server or receive your card number or billing password. The app stores a local entitlement flag and palette selection. The entitlement flag is not included in app-generated JSON backups. The iPhone app has no in-app purchases.
+Google Play processes Android purchases and supplies the purchase status and token. The app does not send the purchase token to a developer-operated server or receive your card number or billing password. The app stores a local entitlement flag and palette selection. The entitlement flag is not included in app-generated JSON backups.
+
+On iPhone, Apple processes the one-time Lifetime Premium purchase. The app uses StoreKit to check access, including the original download version for previous users, and to restore purchases. Verification takes place on the device. We do not receive your payment details or upload your transactions to a developer server. The app stores introduction progress locally, separately from your purchase.
 
 ### 3.3 Android advertising and consent
 

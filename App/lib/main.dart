@@ -169,9 +169,9 @@ class _WorkspaceState extends State<Workspace>
     try {
       final prefs = await SharedPreferences.getInstance();
       if (!mounted) return;
-      welcomeFinished = prefs.getBool('welcome_v1_complete') == true;
       final purchase = Premium(prefs)..addListener(premiumChanged);
       premium = purchase;
+      welcomeFinished = prefs.getBool(purchase.introKey) == true;
       consent = ads.start(premium: purchase.owned);
       purchase.start();
 
@@ -207,14 +207,23 @@ class _WorkspaceState extends State<Workspace>
     if (mounted) setState(() => startupReady = true);
   }
 
+  bool hadAccess = false;
   void premiumChanged() {
+    if (mounted && hadAccess && isIOS && premium?.owned != true) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      welcomeFinished = true;
+      generation++;
+      autoplay = false;
+      animation.stop();
+    }
+    hadAccess = premium?.owned == true;
     ads.updatePremium(premium?.owned == true);
     if (mounted) setState(() {});
   }
 
   void finishWelcome() {
     setState(() => welcomeFinished = true);
-    db?.prefs.setBool('welcome_v1_complete', true);
+    db?.prefs.setBool(premium!.introKey, true);
   }
 
   Future<void> showPremium() async {
@@ -246,7 +255,7 @@ class _WorkspaceState extends State<Workspace>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
-    if (s == AppLifecycleState.resumed) premium?.syncPlayPurchases();
+    if (s == AppLifecycleState.resumed) premium?.syncPurchases();
     if (s == AppLifecycleState.inactive || s == AppLifecycleState.paused) {
       autoplay = false;
       checkpoint();
@@ -678,7 +687,11 @@ class _WorkspaceState extends State<Workspace>
       FilledButton.icon(onPressed: fn, icon: Icon(icon), label: Text(text));
   @override
   Widget build(BuildContext context) {
-    if (!startupReady || p == null || db == null) {
+    if (!startupReady ||
+        p == null ||
+        db == null ||
+        premium == null ||
+        premium!.checkingAccess) {
       return Scaffold(
         body: Center(
           child: loadError.isEmpty
@@ -687,11 +700,14 @@ class _WorkspaceState extends State<Workspace>
         ),
       );
     }
-    if (!welcomeFinished && premium != null) {
+    if (premium!.needsWelcome(welcomeFinished)) {
+      final locked = isIOS && welcomeFinished;
       return WelcomeFlow(
+        key: ValueKey(locked),
+        offerOnly: locked,
         puzzle: p!,
         premium: premium!,
-        showOffer: !isIOS,
+        showOffer: !isIOS || locked,
         reduceMotion: reduce,
         onDone: finishWelcome,
         beforeOffer: ads.canOfferAd ? ads.onboarding : null,
@@ -1878,7 +1894,7 @@ class _WorkspaceState extends State<Workspace>
                   onPressed: () => showLicensePage(
                     context: c,
                     applicationName: 'Pyramid Cube Solver',
-                    applicationVersion: '1.2.1',
+                    applicationVersion: isIOS ? '1.2.3' : '1.2.1',
                   ),
                   child: Text(t('Open-source licenses')),
                 ),
@@ -1907,7 +1923,7 @@ class _WorkspaceState extends State<Workspace>
                 Text(
                   t(
                     isIOS
-                        ? 'Version 1.2.2 · geometry v1'
+                        ? 'Version 1.2.3 · geometry v1'
                         : 'Version 1.2.1 · geometry v1',
                   ),
                   style: TextStyle(fontSize: 12),

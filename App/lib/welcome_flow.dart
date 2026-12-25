@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'domain/puzzle.dart';
 import 'model_view.dart';
 import 'premium.dart';
+import 'ios_lifetime.dart';
 
 const premiumPalettes = <String, List<Color>>{
   'Ocean': [
@@ -126,7 +127,7 @@ class _WelcomeFlowState extends State<WelcomeFlow>
   void initState() {
     super.initState();
     page = widget.offerOnly ? 2 : 0;
-    closeVisible = widget.offerOnly;
+    closeVisible = widget.offerOnly && widget.premium.apple == null;
     pages = PageController();
     motion = AnimationController(
       vsync: this,
@@ -389,9 +390,10 @@ class _WelcomeFlowState extends State<WelcomeFlow>
 
   Widget premiumContent() => LayoutBuilder(
     builder: (context, constraints) {
-      final height = (constraints.maxHeight * .47)
-          .clamp(135.0, 285.0)
-          .toDouble();
+      final height =
+          (constraints.maxHeight * (widget.premium.apple != null ? .35 : .47))
+              .clamp(135.0, 285.0)
+              .toDouble();
       return SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(22, 8, 22, 20),
         child: Center(
@@ -470,8 +472,12 @@ class _WelcomeFlowState extends State<WelcomeFlow>
                 reveal(
                   2,
                   ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 280),
-                    child: offer(),
+                    constraints: BoxConstraints(
+                      maxWidth: widget.premium.apple == null ? 280 : 338,
+                    ),
+                    child: widget.premium.apple == null
+                        ? offer()
+                        : LifetimeOffer(store: widget.premium.apple!),
                   ),
                   start: .15,
                 ),
@@ -683,62 +689,65 @@ class _WelcomeFlowState extends State<WelcomeFlow>
       child: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SizedBox(
-                height: 52,
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 48,
-                      child: !widget.offerOnly && page > 0 && !openingOffer
-                          ? IconButton(
-                              tooltip: 'Previous page',
-                              onPressed: () {
-                                if (reduce) {
-                                  pages.jumpToPage(page - 1);
-                                } else {
-                                  pages.previousPage(
-                                    duration: const Duration(milliseconds: 330),
-                                    curve: Curves.easeOutCubic,
-                                  );
-                                }
-                              },
-                              icon: Icon(
-                                Icons.arrow_back_rounded,
-                                color: page == 2 ? Colors.white : _ink,
-                              ),
-                            )
-                          : null,
-                    ),
-                    Expanded(
-                      child: Center(
-                        child: widget.offerOnly ? null : indicator(),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 48,
-                      child: AnimatedSwitcher(
-                        duration: reduce
-                            ? Duration.zero
-                            : const Duration(milliseconds: 240),
-                        child: page == 2 && closeVisible
-                            ? IconButton.filledTonal(
-                                tooltip: 'Close Premium offer',
-                                style: IconButton.styleFrom(
-                                  foregroundColor: Colors.white,
-                                  backgroundColor: const Color(0xff263956),
+            if (page != 2 || widget.premium.apple == null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: SizedBox(
+                  height: 52,
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 48,
+                        child: !widget.offerOnly && page > 0 && !openingOffer
+                            ? IconButton(
+                                tooltip: 'Previous page',
+                                onPressed: () {
+                                  if (reduce) {
+                                    pages.jumpToPage(page - 1);
+                                  } else {
+                                    pages.previousPage(
+                                      duration: const Duration(
+                                        milliseconds: 330,
+                                      ),
+                                      curve: Curves.easeOutCubic,
+                                    );
+                                  }
+                                },
+                                icon: Icon(
+                                  Icons.arrow_back_rounded,
+                                  color: page == 2 ? Colors.white : _ink,
                                 ),
-                                onPressed: widget.onDone,
-                                icon: const Icon(Icons.close_rounded),
                               )
-                            : const SizedBox(width: 48, height: 48),
+                            : null,
                       ),
-                    ),
-                  ],
+                      Expanded(
+                        child: Center(
+                          child: widget.offerOnly ? null : indicator(),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 48,
+                        child: AnimatedSwitcher(
+                          duration: reduce
+                              ? Duration.zero
+                              : const Duration(milliseconds: 240),
+                          child: page == 2 && closeVisible
+                              ? IconButton.filledTonal(
+                                  tooltip: 'Close Premium offer',
+                                  style: IconButton.styleFrom(
+                                    foregroundColor: Colors.white,
+                                    backgroundColor: const Color(0xff263956),
+                                  ),
+                                  onPressed: widget.onDone,
+                                  icon: const Icon(Icons.close_rounded),
+                                )
+                              : const SizedBox(width: 48, height: 48),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
             Expanded(
               child: widget.offerOnly
                   ? premiumContent()
@@ -774,11 +783,7 @@ class _WelcomeFlowState extends State<WelcomeFlow>
                         const SizedBox(height: 7),
                       ],
                       primary(
-                        page == 0
-                            ? 'Continue'
-                            : widget.showOffer
-                            ? 'See Lifetime Premium'
-                            : 'Get started',
+                        page == 0 ? 'Continue' : 'See Lifetime Premium',
                         Icons.arrow_forward_rounded,
                         openingOffer ? null : next,
                       ),

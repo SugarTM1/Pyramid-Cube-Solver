@@ -6,10 +6,23 @@ import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'ios_lifetime.dart';
+
 const lifetimeProduct = 'premium_lifetime';
 
 class Premium extends ChangeNotifier {
-  Premium(this.prefs);
+  Premium(this.prefs) {
+    apple?.addListener(_notify);
+  }
+
+  final IosLifetime? apple =
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
+      ? IosLifetime()
+      : null;
+  String get introKey =>
+      apple == null ? 'welcome_v1_complete' : IosLifetime.introKey;
+  bool get checkingAccess => apple != null && !apple!.checked;
+  bool needsWelcome(bool introDone) => apple != null ? !owned : !introDone;
 
   final SharedPreferences prefs;
   static const _key = 'premium_lifetime_verified_v1';
@@ -23,7 +36,7 @@ class Premium extends ChangeNotifier {
   int _playPurchaseRevision = 0;
   String? notice;
 
-  bool get owned => prefs.getBool(_key) == true;
+  bool get owned => apple?.owned ?? (prefs.getBool(_key) == true);
   bool get _android =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   bool get canBuy => !owned && !busy && product != null;
@@ -39,6 +52,7 @@ class Premium extends ChangeNotifier {
   }
 
   Future<void> start() async {
+    if (apple != null) return apple!.start();
     if (!_android) return;
     _updates ??= _store.purchaseStream.listen((events) {
       _queue = _queue
@@ -136,6 +150,8 @@ class Premium extends ChangeNotifier {
         play.purchaseToken.isNotEmpty;
   }
 
+  Future<void> syncPurchases() => apple?.sync() ?? syncPlayPurchases();
+
   Future<void> syncPlayPurchases() async {
     if (!_android || _closed || _syncingPlay || busy) return;
     _syncingPlay = true;
@@ -224,6 +240,7 @@ class Premium extends ChangeNotifier {
   @override
   void dispose() {
     _closed = true;
+    apple?.dispose();
     _timeout?.cancel();
     _updates?.cancel();
     super.dispose();

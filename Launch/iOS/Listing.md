@@ -1,16 +1,16 @@
 # Pyramid Cube Solver
 
-iPhone release 1.2.2 (build 10). From `App`, configure the iOS archive with `flutter build ios --release --config-only --build-name=1.2.2 --build-number=10`.
+iPhone release 1.2.3 (build 11). From `App`, configure the iOS archive with `flutter build ios --release --config-only --build-name=1.2.3 --build-number=11`.
 
 ## English (U.S.)
 
 **Subtitle** 3D Pyraminx Guide
 
-**Promotional text** Stuck on a Pyraminx? Match the four faces and follow animated turns in 3D. Scramble a virtual puzzle or try six hands-on lessons. Works offline.
+**Promotional text** Stuck on a Pyraminx? Match the four faces and follow animated turns in 3D. A one-time purchase unlocks all features for new users.
 
 ## Description
 
-Solve your Pyraminx one turn at a time. Match the colors of your physical puzzle on the interactive 3D model, then follow an animated solution on your iPhone.
+Solve your Pyraminx one turn at a time. Match the colors of your physical puzzle on the interactive 3D model, then follow an animated solution on your iPhone. New users need a one-time in-app purchase after the introduction. Lifetime Premium unlocks all features in this app. No subscription, account or ads. After unlocking, you can solve offline.
 
 MATCH YOUR PYRAMINX
 Enter colors directly on the model. Select any of the four faces, tap its stickers, and check your input before you solve.
@@ -24,7 +24,7 @@ Scramble a virtual puzzle and try turns on your own. Undo a move, reset the scra
 LEARN THE METHOD
 Explore six hands-on lessons covering tips, sections and the stages of a beginner solve. Keep your sessions and notes in History and export a local backup when you want to move your progress.
 
-For a standard four-color Pyraminx with nine triangular stickers per face. Color entry is manual. Works offline with no account, ads, or in-app purchases.
+For a standard four-color Pyraminx with nine triangular stickers per face. Color entry is manual.
 
 ## Keywords
 
@@ -36,11 +36,11 @@ https://app.notion.com/p/Privacy-Policy-401a0988b70c8068a8fdd074f193a3c0
 
 ## What's New in This Version
 
-Updated the default Pyraminx colors to match the reference model. Sticker labels now use your chosen color names and are easier to read on light and dark stickers. Saved iPhone sessions keep their original sticker colors after updating.
+Lifetime Premium unlocks the solver, 3D practice, six lessons and history for new users. Pay once, with no subscription. If you downloaded an earlier version, you keep access.
 
 ## App Review notes
 
-Pyramid Cube Solver is an offline solver for a standard four-color Pyraminx. No login, network service, camera, or physical puzzle is needed to review the app. Tap Continue and then Get started on the two introductory screens. Open Practice, tap Scramble, then tap Solve to see an animated solve. Open Learn for six interactive lessons. On the Solve tab, tap Enter colors on the 3D model to start the physical-puzzle workflow. This iPhone build is portrait-only and has no ads, analytics or in-app purchases. The privacy policy and support email are in Settings.
+On a new installation, tap Continue, then See Lifetime Premium. Tap Unlock forever to purchase full access to this app, or Restore purchases to recover an existing purchase. This is a single non-consumable in-app purchase. There is no subscription. Upgrades from the free iOS release retain access and skip the purchase screen. StoreKit handles purchases and restoration. No app account, ads, analytics or external solver services. Open Practice, tap Scramble and then Solve to see an animated solve. Open Learn for the lessons. For a physical puzzle, tap Enter colors on the Solve tab.
 
 ## Copyright
 

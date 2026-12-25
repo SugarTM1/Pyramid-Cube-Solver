@@ -3,8 +3,13 @@ import UIKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private var lifetimeStore: LifetimeStore?
+
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    lifetimeStore = LifetimeStore(
+      messenger: engineBridge.applicationRegistrar.messenger(), firstPaidBuild: 11
+    )
     let supportChannel = FlutterMethodChannel(
       name: "pyramid/ios_support",
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
